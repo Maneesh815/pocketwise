@@ -1,0 +1,14 @@
+{
+  "name": "pocketwise",
+  "version": "1.0.0",
+  "description": "Pocketwise - Student Expense Tracker (Node.js + SQLite backend)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "MIT"
+}
