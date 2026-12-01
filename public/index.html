@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pocketwise - a student expense tracker: log income, set a budget and see where your money goes">
+  <title>Pocketwise | Student Expense Tracker</title>
+
+  <!--
+    MINI PROJECT : Pocketwise - Student Expense Tracker
+    Subject      : Web Technology
+    Covers       : Module 1 (HTML5: semantic tags, tables, forms, validation)
+                   Module 2 (CSS: selectors, text, fonts, background, border)
+                   Module 3 (CSS: box model, links, tables, forms, images,
+                             Flexbox, Grid, responsive layout, specificity, units)
+    INTERACTIVITY : JavaScript (DOM, events, form handling, fetch API) - no sample data.
+                   Entries are saved on the server (Node.js + SQLite), per user account.
+    LOGIN        : create an account with the Register option, then sign in
+    NOTE         : Internal CSS is used so the project is ONE file.
+                   To submit as separate files, move everything inside <style> into style.css
+                   and link it with: <link rel="stylesheet" href="style.css">
+  -->
+
+  <style>
+    /* ============ 1. UNIVERSAL SELECTOR + CSS VARIABLES ============ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --teal:   #0f766e;
+      --dark:   #0b2e33;
+      --amber:  #f59e0b;
+      --red:    #dc2626;
+      --green:  #16a34a;
+      --light:  #f1f6f6;
+      --text:   #1f2937;
+      --muted:  #6b7280;
+      --white:  #ffffff;
+    }
+
+    /* ============ 2. ELEMENT SELECTORS (text, font, background) ============ */
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text);
+      background-color: var(--light);
+    }
+
+    h1, h2, h3 { font-family: Georgia, serif; color: var(--dark); line-height: 1.25; }   /* grouping selector */
+    h2 { font-size: 1.9rem; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.2rem; }
+    p  { margin-bottom: 0.8rem; }
+
+    img, svg { max-width: 100%; height: auto; display: block; }
+    .hidden { display: none !important; }
+
+    /* ============ 3. LINKS - pseudo-classes ============ */
+    a            { color: var(--teal); text-decoration: none; }
+    a:visited    { color: #6d28d9; }
+    a:hover      { text-decoration: underline; color: var(--amber); }
+    a:active     { color: red; }
+    a:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+    /* ============ 4. HEADER + NAVIGATION (Flexbox) ============ */
+    header.site-header {
+      background-color: var(--dark);
+      color: var(--white);
+      border-bottom: 5px solid var(--amber);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand svg { width: 40px; height: 40px; }
+    .brand h1 { color: var(--white); font-size: 1.4rem; letter-spacing: 1px; }
+    .brand span { color: var(--amber); }
+
+    nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    nav a, nav button.navbtn {
+      display: block;
+      padding: 8px 16px;
+      color: var(--white);
+      border-radius: 20px;
+      font-weight: 600;
+      transition: background-color 0.3s;
+    }
+    nav a:visited { color: var(--white); }
+    nav a:hover, nav button.navbtn:hover { background-color: var(--amber); color: var(--dark); text-decoration: none; }
+    nav button.navbtn { background: none; border: 2px solid var(--white); font: inherit; font-weight: 600; cursor: pointer; padding: 6px 16px; }
+
+    /* ============ 5. HERO + SEARCH BAR ============ */
+    .hero {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--teal) 100%);
+      color: var(--white);
+      text-align: center;
+      padding: 80px 20px 90px;
+    }
+    .hero h2 {
+      color: var(--white);
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      letter-spacing: 2px;
+    }
+    .hero p { font-size: 1.1rem; font-style: italic; max-width: 650px; margin: 14px auto 28px; }
+
+    .search-bar {
+      display: flex;
+      max-width: 640px;
+      margin: 0 auto 22px;
+      background: var(--white);
+      border-radius: 40px;
+      padding: 6px;
+      gap: 6px;
+    }
+    .search-bar input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      padding: 10px 18px;
+      font: inherit;
+      border-radius: 40px;
+      background: transparent;
+      color: var(--text);
+    }
+    .search-bar input::placeholder { color: var(--muted); }
+    .search-bar select {
+      width: auto;
+      flex: none;
+      border: none;
+      border-left: 1px solid #d1d5db;
+      padding: 0 10px;
+      font: inherit;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 28px;
+      background-color: var(--amber);
+      color: var(--dark);
+      font-weight: 700;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+    .btn:visited { color: var(--dark); }
+    .btn:hover { background-color: #fbbf24; transform: translateY(-2px); text-decoration: none; color: var(--dark); }
+    .btn.outline { background: transparent; color: var(--white); border: 2px solid var(--white); }
+    .btn.outline:visited { color: var(--white); }
+    .btn.outline:hover { background: var(--white); color: var(--dark); }
+    .hero-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+
+    /* ============ 6. MAIN LAYOUT (Flexbox: content + aside) ============ */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 20px 10px; }
+
+    .layout { display: flex; gap: 30px; align-items: flex-start; margin-top: 50px; }
+    main  { flex: 3; min-width: 0; }
+    aside { flex: 1; min-width: 240px; position: sticky; top: 100px; }
+
+    section { margin-bottom: 50px; scroll-margin-top: 90px; }
+    .section-intro { color: var(--muted); margin-bottom: 24px; }
+
+    /* ============ 7. STATS (CSS Grid) ============ */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -45px; position: relative; }
+    .stat {
+      background: var(--white);
+      text-align: center;
+      padding: 20px 10px;
+      border-radius: 10px;
+      border-top: 4px solid var(--amber);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+      line-height: 1.4;
+    }
+    .stat strong { display: block; font-size: 1.8rem; color: var(--teal); font-family: Georgia, serif; }
+    .stat small { display: block; color: var(--muted); font-size: 0.8rem; }
+    .stat.dark { background: var(--dark); color: #cbd5e1; }
+    .stat.dark strong { color: #fcd34d; }
+    .stat.dark small { color: #94a3b8; }
+    .stat strong.in-amt  { color: var(--green); }
+    .stat strong.out-amt { color: var(--red); }
+
+    /* ============ 8. HOW IT WORKS (Grid + Box Model) ============ */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; list-style: none; counter-reset: step; }
+    .steps li {
+      counter-increment: step;
+      background-color: var(--white);
+      padding: 22px 18px;
+      border: 2px solid var(--dark);
+      border-radius: 10px;
+      border-left: 8px solid var(--amber);
+    }
+    .steps li::before {
+      content: "Step " counter(step);
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--teal);
+    }
+    .steps h3 { margin: 4px 0 6px; }
+    .steps p { margin: 0; font-size: 0.95rem; }
+
+    /* ============ 9. CATEGORY CARDS (Grid, auto-fit) ============ */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+
+    .card {
+      background-color: var(--white);
+      border: 1px solid #d9dee7;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14); }
+
+    .card .thumb { height: 90px; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; position: relative; overflow: hidden; }
+    .t1 { background: linear-gradient(135deg, #0f766e, #5eead4); }
+    .t2 { background: linear-gradient(135deg, #1d4ed8, #93c5fd); }
+    .t3 { background: linear-gradient(135deg, #d97706, #fcd34d); }
+    .t4 { background: linear-gradient(135deg, #7c3aed, #c4b5fd); }
+    .t5 { background: linear-gradient(135deg, #be123c, #fda4af); }
+
+    .card .body { padding: 16px; }
+    .card .meta { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+    .card h3 { margin: 4px 0 8px; }
+    .card .by { font-size: 0.82rem; color: var(--muted); margin: 6px 0 0; }
+
+    .track { height: 8px; background: #e5eceb; border-radius: 8px; overflow: hidden; }
+    .track span { display: block; height: 100%; background: var(--teal); border-radius: 8px; }
+
+    /* ============ 10. TABLE STYLING ============ */
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--white); }
+    caption { caption-side: top; text-align: left; font-weight: 700; padding: 10px 0; color: var(--dark); }
+    th, td { padding: 11px 14px; text-align: center; border: 1px solid #d9dee7; }
+    thead th { background-color: var(--dark); color: var(--white); text-transform: uppercase; font-size: 0.82rem; letter-spacing: 1px; }
+    tbody tr:nth-child(even) { background-color: #eef6f5; }
+    tbody tr:hover { background-color: #fff4d6; }
+    td.desc-cell { text-align: left; font-weight: 600; }
+    .amt-in  { color: var(--green); font-weight: 700; white-space: nowrap; }
+    .amt-out { color: var(--red);   font-weight: 700; white-space: nowrap; }
+    .status { display: inline-block; padding: 1px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; color: var(--white); }
+    .status.expense { background: var(--amber); color: var(--dark); }
+    .status.income  { background: var(--green); }
+
+    .row-btn {
+      padding: 4px 12px; border: 2px solid var(--teal); background: var(--white); color: var(--teal);
+      border-radius: 6px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; transition: all .2s;
+    }
+    .row-btn:hover { background: var(--teal); color: var(--white); }
+    .row-btn.danger { border-color: var(--red); color: var(--red); }
+    .row-btn.danger:hover { background: var(--red); color: var(--white); }
+
+    /* ============ 11. FORM STYLING ============ */
+    .form-box {
+      background-color: var(--white);
+      padding: 30px;
+      border: 2px solid var(--dark);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    fieldset { border: 1px dashed var(--teal); border-radius: 8px; padding: 16px; margin-bottom: 18px; }
+    legend { padding: 0 10px; font-weight: 700; color: var(--teal); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .field { display: flex; flex-direction: column; }
+    .field.full { grid-column: 1 / -1; }
+
+    label, .label-like { font-weight: 600; margin-bottom: 4px; font-size: 0.95rem; }
+    .req { color: var(--red); }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    select {
+      width: 100%;
+      padding: 10px;
+      font: inherit;
+      border: 1px solid #9ca3af;
+      border-radius: 5px;
+      background-color: #fafbfd;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.25);
+      background-color: var(--white);
+    }
+
+    input:valid:not(:placeholder-shown)   { border-color: var(--green); }
+    input:invalid:not(:placeholder-shown) { border-color: var(--red); }
+    input[type="date"]:is(:valid, :invalid), input[type="month"]:is(:valid, :invalid) { border-color: #9ca3af; }
+
+    .options { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .options label { font-weight: 400; display: flex; align-items: center; gap: 6px; margin: 0; }
+    .options input { width: auto; }
+
+    .form-actions { display: flex; gap: 12px; margin-top: 10px; }
+    .btn.reset  { background: #e5e7eb; color: var(--text); border-radius: 6px; }
+    .btn.reset:hover { background: #d1d5db; color: var(--text); }
+    .btn.submit { flex: 1; background: var(--teal); color: var(--white); border-radius: 6px; }
+    .btn.submit:hover { background: #115e59; color: var(--white); }
+    .btn.danger { background: var(--red); color: var(--white); border-radius: 6px; }
+    .btn.danger:hover { background: #b91c1c; color: var(--white); }
+
+    /* ============ 12. ASIDE ============ */
+    aside .widget {
+      background: var(--white);
+      border: 1px solid #d9dee7;
+      border-top: 4px solid var(--teal);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    aside h3 { margin-bottom: 10px; }
+    aside ul { list-style: none; }
+    aside li { padding: 8px 0; border-bottom: 1px dotted #c3cad6; }
+    aside li:last-child { border-bottom: none; }
+    aside .budget-line { font-family: Georgia, serif; font-size: 1.6rem; color: var(--teal); line-height: 1.2; }
+    aside .btn.small { padding: 6px 18px; font-size: .9rem; border-radius: 6px; margin-top: 6px; }
+
+    /* ============ 13. FOOTER (Grid) ============ */
+    footer { background-color: var(--dark); color: #cbd5e1; margin-top: 40px; border-top: 5px solid var(--amber); }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 36px 20px 16px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 30px;
+    }
+    footer h3 { color: var(--white); font-size: 1.05rem; margin-bottom: 10px; }
+    footer a { color: #fcd34d; }
+    footer ul { list-style: none; }
+    .copyright { text-align: center; padding: 14px; font-size: 0.85rem; border-top: 1px solid #1f4a50; margin: 0; }
+
+    /* ============ 14. SPECIFICITY DEMO (ID > class > element) ============ */
+    p.note    { color: var(--muted); font-size: 0.9rem; }
+    #formNote { color: #b45309; font-weight: 600; }
+
+    /* ============ 15. INTERACTIVE PARTS ============ */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .toolbar .right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .toolbar input[type="month"] { width: auto; padding: 6px 10px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 18px; border: 2px solid var(--teal); border-radius: 20px; background: var(--white);
+      color: var(--teal); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .2s;
+    }
+    .chip:hover { background: #ccfbf1; }
+    .chip.active { background: var(--teal); color: var(--white); }
+    .result-count { color: var(--muted); font-size: 0.9rem; }
+
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 40px 20px; background: var(--white);
+      border: 2px dashed #9ca3af; border-radius: 12px; color: var(--muted);
+    }
+    .empty strong { display: block; font-size: 1.15rem; color: var(--dark); margin-bottom: 4px; }
+
+    .error-msg { color: var(--red); font-size: .85rem; min-height: 1.2em; }
+
+    dialog {
+      border: 2px solid var(--dark); border-radius: 12px; padding: 26px; width: min(440px, 92vw);
+      margin: auto; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+    dialog::backdrop { background: rgba(11, 46, 51, .65); }
+    dialog h3 { margin-bottom: 4px; }
+    dialog .field { margin-top: 14px; }
+    dialog .form-actions { margin-top: 20px; }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 120px);
+      background: var(--dark); color: var(--white); padding: 12px 24px; border-radius: 30px;
+      border-left: 6px solid var(--amber); box-shadow: 0 8px 22px rgba(0,0,0,.3);
+      transition: transform .35s; z-index: 300; max-width: 92vw;
+    }
+    #toast.show { transform: translate(-50%, 0); }
+
+    .clear-all { background: none; border: none; color: var(--red); cursor: pointer; font: inherit; font-size: .85rem; text-decoration: underline; }
+
+    /* ============ 16. LOGIN SCREEN ============ */
+    .login-page { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px 16px;
+      background: linear-gradient(135deg, var(--dark) 0%, var(--teal) 100%); }
+    .login-card { width: min(430px, 100%); background: var(--white); border-radius: 12px; border: 2px solid var(--dark);
+      border-top: 6px solid var(--amber); padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+    .login-card .brand { margin-bottom: 18px; }
+    .login-card .brand h1 { color: var(--dark); }
+    .login-card .brand span { color: var(--teal); }
+    .login-card form .field { margin-bottom: 14px; }
+    .demo-box { background: #eef6f5; border: 1px dashed var(--teal); border-radius: 8px; padding: 12px 14px; margin-top: 18px; font-size: .9rem; line-height: 1.6; }
+    .link-btn { background: none; border: none; color: var(--teal); font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+    .link-btn:hover { color: var(--amber); text-decoration: underline; }
+
+    /* ============ 17. RESPONSIVE DESIGN (media queries) ============ */
+    @media (max-width: 900px) {
+      .layout { flex-direction: column; align-items: stretch; }
+      main, aside { flex: none; width: 100%; min-width: 0; }
+      aside   { position: static; }
+      .stats  { grid-template-columns: repeat(2, 1fr); }
+      .steps  { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { justify-content: center; }
+      .hero { padding: 60px 16px 70px; }
+      .search-bar { flex-direction: column; border-radius: 16px; }
+      .search-bar select { border-left: none; border-top: 1px solid #d1d5db; padding: 10px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .form-box { padding: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===================== LOGIN ===================== -->
+  <div id="loginView" class="login-page">
+    <div class="login-card">
+      <div class="brand">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="22" fill="#f59e0b"/>
+          <text x="24" y="32" text-anchor="middle" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#0b2e33">₹</text>
+        </svg>
+        <h1>Pocket<span>wise</span></h1>
+      </div>
+      <h2 id="authTitle">Sign in to your tracker</h2>
+      <p class="section-intro" id="authIntro">Sign in to open your expense dashboard.</p>
+
+      <form id="loginForm" action="#" novalidate>
+        <div class="field">
+          <label for="email">Email <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="password">Password <span class="req">*</span></label>
+          <input type="password" id="password" placeholder="At least 6 characters" autocomplete="current-password" required>
+        </div>
+        <p class="error-msg" id="loginError" role="alert"></p>
+        <div class="form-actions">
+          <button type="submit" class="btn submit" id="authSubmit">Sign in</button>
+        </div>
+      </form>
+
+      <div class="demo-box">
+        <span id="authSwitchText">New to Pocketwise?</span>
+        <button type="button" class="link-btn" id="authSwitch">Create an account</button>
+      </div>
+      <p class="note" style="text-align:center; margin: 14px 0 0;">Your entries are saved on the server and linked to your account</p>
+    </div>
+  </div>
+
+  <!-- ===================== APP (shown after login) ===================== -->
+  <div id="app" class="hidden">
+
+    <!-- ===================== HEADER + NAV ===================== -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <!-- inline SVG logo (rupee coin) -->
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="#f59e0b"/>
+            <text x="24" y="32" text-anchor="middle" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#0b2e33">₹</text>
+          </svg>
+          <h1>Pocket<span>wise</span></h1>
+        </div>
+
+        <nav aria-label="Main navigation">
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#spending">Spending</a></li>
+            <li><a href="#transactions">Transactions</a></li>
+            <li><a href="#entry-form">Add Entry</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><button type="button" class="navbtn" id="logout">Sign out</button></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="home">
+      <h2>Spend with clarity.</h2>
+      <p>Small habits make money easier to manage. Record your income and expenses, set a budget &mdash; and see exactly where your money goes.</p>
+
+      <form class="search-bar" id="heroSearch" action="#" role="search">
+        <input type="search" id="search" name="q" placeholder="Search e.g. lunch, bus pass, books..." aria-label="Search transactions">
+        <select id="filter" name="category" aria-label="Category">
+          <option value="">All categories</option>
+          <option>Food</option>
+          <option>Travel</option>
+          <option>Education</option>
+          <option>Shopping</option>
+          <option>Other</option>
+          <option>Income</option>
+        </select>
+        <button type="submit" class="btn">Search</button>
+      </form>
+
+      <div class="hero-buttons">
+        <a href="#entry-form" class="btn">Add a Transaction</a>
+        <a href="#transactions" class="btn outline">View Transactions</a>
+      </div>
+    </section>
+
+    <div class="container">
+
+      <!-- STATS (CSS Grid) -->
+      <div class="stats" aria-label="Quick statistics">
+        <div class="stat dark"><strong id="balance">₹0</strong>Available Balance<small>Income minus expenses this month</small></div>
+        <div class="stat"><strong class="in-amt" id="income">₹0</strong>Total Income<small>This month</small></div>
+        <div class="stat"><strong class="out-amt" id="expense">₹0</strong>Total Expenses<small>This month</small></div>
+        <div class="stat"><strong id="budget">Not set</strong>Monthly Budget<small id="budgetStatus">Set a spending limit</small></div>
+      </div>
+
+      <div class="layout">
+
+        <!-- ===================== MAIN CONTENT ===================== -->
+        <main>
+
+          <!-- HOW IT WORKS -->
+          <section id="how">
+            <h2>How It Works</h2>
+            <p class="section-intro">Three simple steps to keep your money in check.</p>
+            <ol class="steps">
+              <li>
+                <h3>Record</h3>
+                <p>Add each income or expense with a description, amount, category and date.</p>
+              </li>
+              <li>
+                <h3>Budget</h3>
+                <p>Set a monthly spending limit and watch how much of it is still left.</p>
+              </li>
+              <li>
+                <h3>Review</h3>
+                <p>Check the category breakdown and make smarter choices tomorrow.</p>
+              </li>
+            </ol>
+          </section>
+
+          <!-- SPENDING BY CATEGORY -->
+          <section id="spending">
+            <h2>Where It Goes</h2>
+            <p class="section-intro">Spending by category this month.</p>
+            <div class="cards" id="categories"></div>
+          </section>
+
+          <!-- TRANSACTIONS TABLE -->
+          <section id="transactions">
+            <h2>Transactions</h2>
+            <p class="section-intro">Your income and expenses, newest first. Search above or use the filters.</p>
+
+            <div class="toolbar">
+              <div class="chips" role="group" aria-label="Filter by type" id="typeChips">
+                <button type="button" class="chip active" data-type="">All</button>
+                <button type="button" class="chip" data-type="expense">Expenses</button>
+                <button type="button" class="chip" data-type="income">Income</button>
+              </div>
+              <div class="right">
+                <label for="month" style="margin:0;">Month</label>
+                <input type="month" id="month">
+                <span class="result-count" id="resultCount" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <caption>Transaction Log</caption>
+                <thead>
+                  <tr>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="5"><em>Entries are saved to your account on the server database.</em>
+                      <button type="button" class="clear-all" id="clearAll">Clear all data</button></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+
+          <!-- ENTRY FORM (HTML5 validation) -->
+          <section id="entry-form">
+            <h2 id="formTitle">Add a Transaction</h2>
+            <p class="section-intro">Fields marked <span class="req">*</span> are required.</p>
+
+            <div class="form-box">
+              <form id="entryForm" action="#" method="post" novalidate>
+
+                <fieldset>
+                  <legend>Transaction Details</legend>
+                  <div class="form-grid">
+
+                    <div class="field full">
+                      <span class="label-like">Type <span class="req">*</span></span>
+                      <div class="options">
+                        <label><input type="radio" name="type" value="expense" checked required> Expense</label>
+                        <label><input type="radio" name="type" value="income"> Income</label>
+                      </div>
+                    </div>
+
+                    <div class="field full">
+                      <label for="description">Description <span class="req">*</span></label>
+                      <input type="text" id="description" name="description" placeholder="e.g. Lunch" required minlength="2" maxlength="60">
+                    </div>
+
+                    <div class="field">
+                      <label for="amount">Amount (₹) <span class="req">*</span></label>
+                      <input type="number" id="amount" name="amount" placeholder="e.g. 120" required min="0.01" step="0.01">
+                    </div>
+
+                    <div class="field">
+                      <label for="category">Category <span class="req">*</span></label>
+                      <select id="category" name="category" required></select>
+                    </div>
+
+                    <div class="field">
+                      <label for="date">Date <span class="req">*</span></label>
+                      <input type="date" id="date" name="date" required>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <p class="note" id="formNote"></p>
+
+                <div class="form-actions">
+                  <button type="reset" class="btn reset">Clear</button>
+                  <button type="submit" class="btn submit" id="saveBtn">Save Entry</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </main>
+
+        <!-- ===================== ASIDE ===================== -->
+        <aside>
+          <div class="widget">
+            <h3>Monthly Budget</h3>
+            <p class="budget-line" id="asideBudget">Not set</p>
+            <p class="note" id="asideBudgetNote">Set a spending limit for this month.</p>
+            <button type="button" class="btn submit small" id="budgetEdit">Set / edit budget</button>
+          </div>
+
+          <div class="widget">
+            <h3>Quick Links</h3>
+            <ul>
+              <li><a href="#spending">Where It Goes</a></li>
+              <li><a href="#transactions">Transactions</a></li>
+              <li><a href="#entry-form">Add a Transaction</a></li>
+              <li><a href="#contact">Contact</a></li>
+            </ul>
+          </div>
+
+          <div class="widget">
+            <h3>Money Tips</h3>
+            <ol style="padding-left: 18px;">
+              <li>Record spending the same day.</li>
+              <li>Set a budget at the start of the month.</li>
+              <li>Review your biggest category weekly.</li>
+              <li>Keep a little aside for surprises.</li>
+            </ol>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer id="contact">
+      <div class="footer-inner">
+        <div>
+          <h3>Pocketwise - Student Expense Tracker</h3>
+          <p>A Web Technology mini project demonstrating HTML5, CSS3 and JavaScript: semantic markup, tables, forms, Flexbox, Grid and responsive design.</p>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <address style="font-style: normal;">
+            Student Money Desk<br>
+            Your personal finance space<br>
+            <a href="mailto:pocketwise@campus.example">pocketwise@campus.example</a>
+          </address>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#transactions">Transactions</a></li>
+            <li><a href="#entry-form">Add Entry</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="copyright">&copy; 2026 Pocketwise &middot; Web Technology Mini Project &middot; Made with HTML, CSS &amp; JavaScript</p>
+    </footer>
+  </div>
+
+  <!-- ===================== BUDGET DIALOG ===================== -->
+  <dialog id="budgetDialog">
+    <form id="budgetForm" method="dialog" novalidate>
+      <h3>Set monthly budget</h3>
+      <p class="note">Enter 0 or leave blank to remove the budget.</p>
+      <div class="field">
+        <label for="budgetInput">Monthly budget (₹)</label>
+        <input type="number" id="budgetInput" min="0" step="100" placeholder="e.g. 5000">
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn reset" id="budgetCancel">Cancel</button>
+        <button type="submit" class="btn submit">Save budget</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== CONFIRM DIALOG ===================== -->
+  <dialog id="confirmDialog">
+    <h3>Are you sure?</h3>
+    <p class="note" id="confirmText"></p>
+    <div class="form-actions">
+      <button type="button" class="btn reset" id="confirmNo">Cancel</button>
+      <button type="button" class="btn danger" id="confirmYes" style="flex:1;">Delete</button>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  /* ====================================================================
+     JAVASCRIPT - makes the tracker interactive
+     Concepts: DOM selection, events, form validation, arrays, objects,
+               fetch API (talks to the backend), <dialog>, template building
+     ==================================================================== */
+  (function () {
+    'use strict';
+
+    var TOKEN_KEY = 'pocketwise.token.v1';    // the login token is the ONLY thing kept in the browser
+    var EXPENSE_CATS = ['Food', 'Travel', 'Education', 'Shopping', 'Other'];
+    var EMOJI = { 'Food': '🍔', 'Travel': '🚌', 'Education': '📚', 'Shopping': '🛍️', 'Other': '📦' };
+    var SLOT = { 'Food': 3, 'Travel': 2, 'Education': 1, 'Shopping': 4, 'Other': 5 };
+
+    /* ---------- helpers ---------- */
+    function $(id) { return document.getElementById(id); }
+
+    /* ---------- talking to the backend ---------- */
+    var token = null;                       // proves to the server who we are
+    try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
+    function setToken(t) {
+      token = t;
+      try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    }
+
+    // one helper for every request: adds the token, sends/receives JSON, throws a readable error
+    async function api(url, method, body) {
+      var headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      var res;
+      try {
+        res = await fetch(url, {
+          method: method || 'GET',
+          headers: headers,
+          body: body === undefined ? undefined : JSON.stringify(body)
+        });
+      } catch (e) {
+        throw new Error('Cannot reach the server. Is it running?');
+      }
+      var data = null;
+      if (res.status !== 204) { try { data = await res.json(); } catch (e) {} }
+      if (res.status === 401 && token) { showLogin(); }      // token expired or invalid
+      if (!res.ok) throw new Error((data && data.error) || 'Request failed (' + res.status + ')');
+      return data;
+    }
+
+    var user = null;                        // logged-in email
+    var entries = [];                       // transactions loaded from the server
+    var budget = 0;
+    var editing = null;
+    var typeFilter = '';
+
+    function el(tag, cls, text) {           // build elements safely (no innerHTML => no injection)
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+
+    function money(n) {
+      return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
+    }
+
+    function fmtDate(iso) {
+      var d = new Date(iso + 'T12:00:00');
+      return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    // today in LOCAL time (toISOString alone would give the UTC date)
+    var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var monthNow = today.slice(0, 7);
+
+    var toastTimer;
+    function toast(msg) {
+      var t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2800);
+    }
+
+    /* ---------- reusable "Are you sure?" dialog ---------- */
+    var onConfirm = null;
+    function ask(message, yesLabel, action) {
+      $('confirmText').textContent = message;
+      $('confirmYes').textContent = yesLabel;
+      onConfirm = action;
+      $('confirmDialog').showModal();
+    }
+    $('confirmNo').addEventListener('click', function () { onConfirm = null; $('confirmDialog').close(); });
+    $('confirmYes').addEventListener('click', function () {
+      $('confirmDialog').close();
+      if (onConfirm) onConfirm();
+      onConfirm = null;
+    });
+
+    /* ---------- login / register / logout ---------- */
+    var mode = 'login';                     // 'login' or 'register'
+
+    function setMode(m) {
+      mode = m;
+      var reg = m === 'register';
+      $('authTitle').textContent = reg ? 'Create your account' : 'Sign in to your tracker';
+      $('authIntro').textContent = reg ? 'Register to start tracking your money.' : 'Sign in to open your expense dashboard.';
+      $('authSubmit').textContent = reg ? 'Create account' : 'Sign in';
+      $('authSwitchText').textContent = reg ? 'Already have an account?' : 'New to Pocketwise?';
+      $('authSwitch').textContent = reg ? 'Sign in' : 'Create an account';
+      $('password').autocomplete = reg ? 'new-password' : 'current-password';
+      $('loginError').textContent = '';
+    }
+    $('authSwitch').addEventListener('click', function () { setMode(mode === 'login' ? 'register' : 'login'); });
+
+    function showLogin() {
+      setToken(null);
+      user = null; entries = []; budget = 0;
+      $('app').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      $('password').value = '';
+    }
+
+    // after login: fetch this user's data from the server, then show the dashboard
+    async function activate() {
+      try {
+        var me = await api('/api/me');
+        var results = await Promise.all([api('/api/transactions'), api('/api/budget')]);
+        user = me.email;
+        entries = results[0];
+        budget = results[1].amount;
+      } catch (e) {
+        var serverDown = e.message.indexOf('Cannot reach') === 0;
+        if (!serverDown) setToken(null);     // token is no longer valid - stay on the login screen
+        $('loginError').textContent = serverDown ? e.message : '';
+        return;
+      }
+      $('loginView').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      window.scrollTo(0, 0);
+      renderAll();
+    }
+
+    $('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!this.checkValidity() || $('password').value.length < 6) {
+        $('loginError').textContent = 'Please enter a valid email and a password of at least 6 characters.';
+        return;
+      }
+      $('authSubmit').disabled = true;
+      try {
+        var data = await api(mode === 'register' ? '/api/register' : '/api/login', 'POST',
+                             { email: $('email').value.trim(), password: $('password').value });
+        setToken(data.token);
+        $('loginError').textContent = '';
+        await activate();
+      } catch (err) {
+        $('loginError').textContent = err.message;
+      }
+      $('authSubmit').disabled = false;
+    });
+
+    $('logout').addEventListener('click', function () {
+      showLogin();
+      setMode('login');
+    });
+
+    /* ---------- filtering ---------- */
+    function visibleEntries() {
+      var q = $('search').value.trim().toLowerCase();
+      var cat = $('filter').value;
+      var month = $('month').value;
+      return entries.filter(function (x) {
+        if (month && x.date.slice(0, 7) !== month) return false;
+        if (cat && x.category !== cat) return false;
+        if (typeFilter && x.type !== typeFilter) return false;
+        if (q && x.description.toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+    }
+
+    /* ---------- render: stats + budget ---------- */
+    function renderStats() {
+      var thisMonth = entries.filter(function (x) { return x.date.slice(0, 7) === monthNow; });
+      var inc = thisMonth.filter(function (x) { return x.type === 'income'; }).reduce(function (a, x) { return a + x.amount; }, 0);
+      var spent = thisMonth.filter(function (x) { return x.type === 'expense'; }).reduce(function (a, x) { return a + x.amount; }, 0);
+
+      var status = budget
+        ? (spent > budget ? money(spent - budget) + ' over budget' : money(Math.max(0, budget - spent)) + ' remaining')
+        : 'Set a spending limit';
+
+      $('balance').textContent = money(inc - spent);
+      $('income').textContent = money(inc);
+      $('expense').textContent = money(spent);
+      $('budget').textContent = budget ? money(budget) : 'Not set';
+      $('budgetStatus').textContent = status;
+      $('asideBudget').textContent = budget ? money(budget) : 'Not set';
+      $('asideBudgetNote').textContent = budget ? status + ' this month.' : 'Set a spending limit for this month.';
+    }
+
+    /* ---------- render: category cards ---------- */
+    function renderCategories() {
+      var box = $('categories');
+      box.textContent = '';
+      var groups = {};
+      entries.forEach(function (x) {
+        if (x.type === 'expense' && x.date.slice(0, 7) === monthNow) groups[x.category] = (groups[x.category] || 0) + x.amount;
+      });
+      var list = Object.keys(groups).map(function (k) { return [k, groups[k]]; })
+                       .sort(function (a, b) { return b[1] - a[1]; });
+      var total = list.reduce(function (a, p) { return a + p[1]; }, 0);
+
+      if (!list.length) {
+        var e = el('div', 'empty');
+        e.appendChild(el('strong', '', 'No spending yet this month'));
+        e.appendChild(el('span', '', 'Add expenses to see your category breakdown.'));
+        box.appendChild(e);
+        return;
+      }
+
+      list.forEach(function (p) {
+        var name = p[0], value = p[1];
+        var pct = Math.max(3, Math.round(value / total * 100));
+
+        var card = el('article', 'card');
+        var thumb = el('div', 't' + (SLOT[name] || 5) + ' thumb');
+        thumb.appendChild(el('span', '', EMOJI[name] || '📦'));
+        card.appendChild(thumb);
+
+        var body = el('div', 'body');
+        body.appendChild(el('span', 'meta', name));
+        body.appendChild(el('h3', '', money(value)));
+        var track = el('div', 'track');
+        track.setAttribute('role', 'progressbar');
+        track.setAttribute('aria-label', name + ' share of spending');
+        track.setAttribute('aria-valuenow', pct);
+        track.setAttribute('aria-valuemin', 0);
+        track.setAttribute('aria-valuemax', 100);
+        var fill = el('span');
+        fill.style.width = pct + '%';
+        track.appendChild(fill);
+        body.appendChild(track);
+        body.appendChild(el('p', 'by', pct + '% of this month\u2019s spending'));
+        card.appendChild(body);
+        box.appendChild(card);
+      });
+    }
+
+    /* ---------- render: table ---------- */
+    function renderLog() {
+      var tb = $('rows');
+      tb.textContent = '';
+      var list = visibleEntries();
+      $('resultCount').textContent = entries.length
+        ? 'Showing ' + list.length + ' of ' + entries.length + ' transactions' : '';
+
+      if (!list.length) {
+        var tr0 = el('tr');
+        var td0 = el('td', '', entries.length ? 'No transactions match your search.' : 'No transactions yet. Add your first income or expense.');
+        td0.colSpan = 5;
+        td0.style.padding = '28px';
+        td0.style.color = 'var(--muted)';
+        tr0.appendChild(td0);
+        tb.appendChild(tr0);
+        return;
+      }
+
+      list.forEach(function (x) {
+        var tr = el('tr');
+        tr.appendChild(el('td', 'desc-cell', x.description));
+        var cat = el('td');
+        cat.appendChild(el('span', 'status ' + x.type, x.category));
+        tr.appendChild(cat);
+        tr.appendChild(el('td', '', fmtDate(x.date)));
+        tr.appendChild(el('td', x.type === 'income' ? 'amt-in' : 'amt-out', (x.type === 'income' ? '+' : '\u2212') + money(x.amount)));
+
+        var act = el('td');
+        act.style.whiteSpace = 'nowrap';
+        var eb = el('button', 'row-btn', 'Edit');
+        eb.type = 'button'; eb.dataset.action = 'edit'; eb.dataset.id = x.id;
+        eb.setAttribute('aria-label', 'Edit ' + x.description);
+        var db = el('button', 'row-btn danger', 'Delete');
+        db.type = 'button'; db.dataset.action = 'delete'; db.dataset.id = x.id;
+        db.setAttribute('aria-label', 'Delete ' + x.description);
+        db.style.marginLeft = '6px';
+        act.appendChild(eb); act.appendChild(db);
+        tr.appendChild(act);
+        tb.appendChild(tr);
+      });
+    }
+
+    function renderAll() { renderStats(); renderCategories(); renderLog(); }
+
+    /* ---------- search & filters ---------- */
+    $('search').addEventListener('input', renderLog);
+    $('filter').addEventListener('change', renderLog);
+    $('month').addEventListener('input', renderLog);
+    $('month').value = monthNow;
+    $('heroSearch').addEventListener('submit', function (e) {
+      e.preventDefault();
+      $('transactions').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.querySelector('.chips').addEventListener('click', function (e) {      // event delegation
+      var b = e.target.closest('button[data-type]');
+      if (!b) return;
+      typeFilter = b.dataset.type;
+      document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('active', c === b); });
+      renderLog();
+    });
+
+    /* ---------- entry form ---------- */
+    var form = $('entryForm');
+
+    function fillCategories(type) {
+      var cats = type === 'income' ? ['Income'] : EXPENSE_CATS;
+      $('category').textContent = '';
+      cats.forEach(function (c) { $('category').appendChild(el('option', '', c)); });
+    }
+    function resetFormState() {
+      editing = null;
+      $('formTitle').textContent = 'Add a Transaction';
+      $('saveBtn').textContent = 'Save Entry';
+      $('formNote').textContent = '';
+      fillCategories('expense');
+      $('date').value = today;
+    }
+
+    document.querySelectorAll('input[name=type]').forEach(function (r) {
+      r.addEventListener('change', function () { if (r.checked) fillCategories(r.value); });
+    });
+    form.addEventListener('reset', function () { setTimeout(resetFormState, 0); });   // after the reset has finished
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var amount = Number($('amount').value);
+      if (!form.checkValidity() || !(amount > 0)) {
+        $('formNote').textContent = 'Please fix the highlighted fields (amount must be greater than zero).';
+        form.reportValidity();
+        return;
+      }
+      $('formNote').textContent = '';
+
+      var item = {
+        type: form.querySelector('input[name=type]:checked').value,
+        description: $('description').value.trim(),
+        amount: amount,
+        category: $('category').value,
+        date: $('date').value
+      };
+      var wasEditing = !!editing;
+      var saveBtn = $('saveBtn');
+      saveBtn.disabled = true;
+      try {
+        var saved = wasEditing
+          ? await api('/api/transactions/' + editing, 'PUT', item)
+          : await api('/api/transactions', 'POST', item);
+        entries = wasEditing
+          ? entries.map(function (x) { return x.id === saved.id ? saved : x; })
+          : [saved].concat(entries);                       // newest first
+        form.reset();
+        renderAll();
+        toast((wasEditing ? 'Updated: ' : 'Saved: ') + saved.description);
+        $('transactions').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        $('formNote').textContent = err.message;
+      }
+      saveBtn.disabled = false;
+    });
+
+    /* ---------- table buttons (event delegation) ---------- */
+    function find(id) { return entries.filter(function (x) { return x.id === id; })[0]; }
+
+    $('rows').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-action]');
+      if (!b) return;
+      var x = find(b.dataset.id);
+      if (!x) return;
+
+      if (b.dataset.action === 'edit') {
+        editing = x.id;
+        $('formTitle').textContent = 'Edit Transaction';
+        $('saveBtn').textContent = 'Update Entry';
+        form.querySelector('input[name=type][value=' + x.type + ']').checked = true;
+        fillCategories(x.type);
+        $('description').value = x.description;
+        $('amount').value = x.amount;
+        $('category').value = x.category;
+        $('date').value = x.date;
+        $('entry-form').scrollIntoView({ behavior: 'smooth' });
+      }
+      if (b.dataset.action === 'delete') {
+        ask('Delete "' + x.description + '"?', 'Delete', async function () {
+          try {
+            await api('/api/transactions/' + x.id, 'DELETE');
+            entries = entries.filter(function (i) { return i.id !== x.id; });
+            if (editing === x.id) form.reset();
+            renderAll();
+            toast('Transaction deleted');
+          } catch (err) { toast(err.message); }
+        });
+      }
+    });
+
+    /* ---------- budget ---------- */
+    $('budgetEdit').addEventListener('click', function () {
+      $('budgetInput').value = budget || '';
+      $('budgetDialog').showModal();
+    });
+    $('budgetCancel').addEventListener('click', function () { $('budgetDialog').close(); });
+    $('budgetForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var wanted = Math.max(0, Number($('budgetInput').value) || 0);
+      try {
+        var saved = await api('/api/budget', 'PUT', { amount: wanted });
+        budget = saved.amount;
+        renderStats();
+        $('budgetDialog').close();
+        toast(budget ? 'Budget set to ' + money(budget) : 'Budget removed');
+      } catch (err) { toast(err.message); }
+    });
+
+    /* ---------- clear everything ---------- */
+    $('clearAll').addEventListener('click', function () {
+      if (!entries.length) { toast('There is nothing to clear'); return; }
+      ask('Delete ALL transactions? This cannot be undone.', 'Delete all', async function () {
+        try {
+          await api('/api/transactions', 'DELETE');
+          entries = [];
+          renderAll();
+          toast('All transactions cleared');
+        } catch (err) { toast(err.message); }
+      });
+    });
+
+    /* ---------- start ---------- */
+    resetFormState();
+    if (token) activate();                  // already signed in from an earlier visit
+  })();
+  </script>
+
+</body>
+</html>
